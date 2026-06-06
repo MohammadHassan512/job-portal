@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HireHub — Find Your Dream Job</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a24;
+      --border: #2a2a38;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --accent3: #43e97b;
+      --text: #f0f0ff;
+      --muted: #8888aa;
+      --radius: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 0.5rem 1.4rem; border-radius: 50px; font-weight: 600;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.4); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 88vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 4rem 1.5rem;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(108,99,255,0.18) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 80% 70%, rgba(255,101,132,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.35);
+      color: var(--accent); padding: 0.4rem 1rem; border-radius: 50px;
+      font-size: 0.82rem; font-weight: 600; margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 800; line-height: 1.1;
+      margin-bottom: 1.2rem;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.1rem; color: var(--muted);
+      max-width: 520px; line-height: 1.7; margin-bottom: 2.5rem;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    /* SEARCH BOX */
+    .search-box {
+      display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;
+      width: 100%; max-width: 680px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .search-box input, .search-box select {
+      flex: 1; min-width: 180px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 0.85rem 1.2rem; border-radius: 12px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .search-box input:focus, .search-box select:focus { border-color: var(--accent); }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-box select option { background: var(--card); }
+    .search-btn {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #fff; border: none; padding: 0.85rem 2rem;
+      border-radius: 12px; font-weight: 700; font-size: 1rem;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .search-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108,99,255,0.45); }
+
+    /* STATS */
+    .stats {
+      display: flex; gap: 2.5rem; margin-top: 3rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* SECTION */
+    section { padding: 4rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .section-header { margin-bottom: 2rem; }
+    .section-header h2 {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    }
+    .section-header p { color: var(--muted); margin-top: 0.4rem; }
+
+    /* FILTERS */
+    .filters {
+      display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+    .filter-btn {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); padding: 0.45rem 1.1rem; border-radius: 50px;
+      cursor: pointer; font-size: 0.87rem; font-weight: 500;
+      transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+
+    /* JOB CARDS GRID */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .job-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      position: relative; overflow: hidden;
+      animation: fadeUp 0.5s ease both;
+    }
+    .job-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .job-card:hover { transform: translateY(-5px); border-color: rgba(108,99,255,0.4); box-shadow: 0 12px 36px rgba(0,0,0,0.4); }
+    .job-card:hover::before { opacity: 1; }
+
+    .card-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .company-logo {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .card-title { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; }
+    .card-company { font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .card-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .tag {
+      font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.7rem;
+      border-radius: 50px; border: 1px solid;
+    }
+    .tag-type { background: rgba(108,99,255,0.12); border-color: rgba(108,99,255,0.3); color: var(--accent); }
+    .tag-loc { background: rgba(67,233,123,0.1); border-color: rgba(67,233,123,0.3); color: var(--accent3); }
+    .tag-exp { background: rgba(255,101,132,0.1); border-color: rgba(255,101,132,0.3); color: var(--accent2); }
+
+    .card-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.2rem; }
+
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .salary { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--accent3); }
+    .apply-btn {
+      background: rgba(108,99,255,0.15); color: var(--accent);
+      border: 1px solid rgba(108,99,255,0.3);
+      padding: 0.45rem 1.1rem; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .apply-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* CATEGORIES */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    .cat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem 1rem;
+      text-align: center; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .cat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .cat-icon { font-size: 2rem; margin-bottom: 0.6rem; }
+    .cat-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; }
+    .cat-count { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
+      transform: translateY(24px); transition: transform 0.25s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+    .modal h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; }
+    .modal-company { color: var(--muted); font-size: 0.9rem; }
+    .modal-close {
+      margin-left: auto; background: var(--border); border: none; color: var(--text);
+      width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+      font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: var(--accent2); }
+    .modal-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .modal-section { margin-bottom: 1.2rem; }
+    .modal-section h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .modal-section p, .modal-section li { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+    .modal-section ul { padding-left: 1.2rem; }
+    .modal-apply {
+      width: 100%; background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #fff; border: none; padding: 0.9rem; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; margin-top: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .modal-apply:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108,99,255,0.45); }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 999;
+      background: var(--accent3); color: #0a0a0f;
+      padding: 0.8rem 1.5rem; border-radius: 12px;
+      font-weight: 700; font-size: 0.9rem;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      text-align: center; padding: 2rem 1rem;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    footer span { color: var(--accent); font-weight: 600; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* NO RESULTS */
+    .no-results {
+      text-align: center; padding: 3rem; color: var(--muted);
+      font-size: 1rem; display: none;
+    }
+    .no-results.show { display: block; }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      nav { padding: 1rem; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">HireHub</div>
+  <ul class="nav-links">
+    <li><a href="#jobs">Jobs</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <button class="nav-btn">Post a Job</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🚀 500+ New Jobs This Week</div>
+  <h1>Find Your <span>Dream Job</span><br/>In Pakistan</h1>
+  <p>Connect with top companies across Pakistan. Your next career opportunity is just one search away.</p>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Job title, skill, or keyword..." />
+    <select id="locationFilter">
+      <option value="">All Locations</option>
+      <option value="Karachi">Karachi</option>
+      <option value="Lahore">Lahore</option>
+      <option value="Islamabad">Islamabad</option>
+      <option value="Hyderabad">Hyderabad</option>
+      <option value="Remote">Remote</option>
+    </select>
+    <button class="search-btn" onclick="filterJobs()">🔍 Search</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">2,400+</div><div class="stat-label">Active Jobs</div></div>
+    <div class="stat"><div class="stat-num">850+</div><div class="stat-label">Companies</div></div>
+    <div class="stat"><div class="stat-num">12K+</div><div class="stat-label">Hired This Month</div></div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="section-header">
+    <h2>Browse by Category</h2>
+    <p>Explore opportunities in your field</p>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-card" onclick="filterByCategory('Software')"><div class="cat-icon">💻</div><div class="cat-name">Software Dev</div><div class="cat-count">342 jobs</div></div>
+    <div class="cat-card" onclick="filterByCategory('Design')"><div class="cat-icon">🎨</div><div class="cat-name">Design</div><div class="cat-count">128 jobs</div></div>
+    <div class="cat-card" onclick="filterByCategory('Data')"><div class="cat-icon">📊</div><div class="cat-name">Data Science</div><div class="cat-count">95 jobs</div></div>
+    <div class="cat-card" onclick="filterByCategory('Marketing')"><div class="cat-icon">📣</div><div class="cat-name">Marketing</div><div class="cat-count">210 jobs</div></div>
+    <div class="cat-card" onclick="filterByCategory('Finance')"><div class="cat-icon">💰</div><div class="cat-name">Finance</div><div class="cat-count">180 jobs</div></div>
+    <div class="cat-card" onclick="filterByCategory('HR')"><div class="cat-icon">🤝</div><div class="cat-name">HR</div><div class="cat-count">76 jobs</div></div>
+    <div class="cat-card" onclick="filterByCategory('Sales')"><div class="cat-icon">🏆</div><div class="cat-name">Sales</div><div class="cat-count">143 jobs</div></div>
+    <div class="cat-card" onclick="filterByCategory('Content')"><div class="cat-icon">✍️</div><div class="cat-name">Content</div><div class="cat-count">88 jobs</div></div>
+  </div>
+</section>
+
+<!-- JOBS -->
+<section id="jobs">
+  <div class="section-header">
+    <h2>Latest Jobs</h2>
+    <p>Fresh opportunities added daily</p>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter(this, 'all')">All Jobs</button>
+    <button class="filter-btn" onclick="setFilter(this, 'Full-Time')">Full-Time</button>
+    <button class="filter-btn" onclick="setFilter(this, 'Part-Time')">Part-Time</button>
+    <button class="filter-btn" onclick="setFilter(this, 'Remote')">Remote</button>
+    <button class="filter-btn" onclick="setFilter(this, 'Internship')">Internship</button>
+  </div>
+
+  <div class="jobs-grid" id="jobsGrid"></div>
+  <div class="no-results" id="noResults">😔 No jobs found. Try different keywords.</div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="jobModal">
+    <div class="modal-header">
+      <div class="company-logo" id="modalLogo"></div>
+      <div>
+        <div class="modal h2" id="modalTitle" style="font-family:Syne,sans-serif;font-size:1.3rem;font-weight:800;"></div>
+        <div class="modal-company" id="modalCompany"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div class="modal-tags" id="modalTags"></div>
+    <div class="modal-section"><h3>💼 About the Role</h3><p id="modalDesc"></p></div>
+    <div class="modal-section"><h3>📋 Requirements</h3><ul id="modalReqs"></ul></div>
+    <div class="modal-section"><h3>✨ What We Offer</h3><ul id="modalPerks"></ul></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.5rem;">
+      <div style="font-family:Syne,sans-serif;font-weight:800;font-size:1.2rem;color:#43e97b;" id="modalSalary"></div>
+    </div>
+    <button class="modal-apply" onclick="applyJob()">Apply Now 🚀</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Application submitted successfully!</div>
+
+<!-- FOOTER -->
+<footer id="about">
+  <p>Built with ❤️ by <span>Mohammad Hassan</span> | Full Stack Developer Portfolio Project</p>
+  <p style="margin-top:0.5rem;">Python · Django · FastAPI · HTML · CSS · JavaScript</p>
+</footer>
+
+<script>
+  const jobs = [
+    {
+      id: 1, title: "Junior Python Developer", company: "Folio3 Software",
+      logo: "🐍", bg: "#2a1f3d",
+      type: "Full-Time", location: "Karachi", exp: "0-1 yr",
+      salary: "PKR 60-80K/mo", category: "Software",
+      desc: "Join our growing team to build scalable backend systems using Python and Django. You'll work on real client projects from day one.",
+      reqs: ["Python & Django basics", "REST API knowledge", "Git version control", "SQL fundamentals", "Team collaboration"],
+      perks: ["Health insurance", "Annual bonus", "Remote Fridays", "Learning budget", "Mentorship program"]
+    },
+    {
+      id: 2, title: "Full Stack Developer", company: "Systems Limited",
+      logo: "⚡", bg: "#1a2a1f",
+      type: "Full-Time", location: "Lahore", exp: "1-2 yrs",
+      salary: "PKR 80-120K/mo", category: "Software",
+      desc: "Work on enterprise-level web applications for international clients. Collaborate with cross-functional teams across different time zones.",
+      reqs: ["React or Vue.js", "Node.js or Django", "MySQL/PostgreSQL", "REST & GraphQL APIs", "Agile methodology"],
+      perks: ["Competitive salary", "EOBI & PESSI", "Annual leaves", "Training & certifications", "Hybrid work"]
+    },
+    {
+      id: 3, title: "UI/UX Designer", company: "Genetech Solutions",
+      logo: "🎨", bg: "#2a1a1a",
+      type: "Full-Time", location: "Karachi", exp: "1-2 yrs",
+      salary: "PKR 70-100K/mo", category: "Design",
+      desc: "Create beautiful, user-centered designs for SaaS products used by thousands. You'll own the design process from wireframes to delivery.",
+      reqs: ["Figma or Adobe XD", "UI/UX principles", "Prototyping skills", "Design systems", "User research basics"],
+      perks: ["Creative freedom", "Latest MacBook", "Team retreats", "Flexible hours", "Health card"]
+    },
+    {
+      id: 4, title: "Django Backend Developer", company: "Arbisoft",
+      logo: "🏗️", bg: "#1a1a2a",
+      type: "Remote", location: "Remote", exp: "1-3 yrs",
+      salary: "PKR 100-150K/mo", category: "Software",
+      desc: "Build high-performance REST APIs and backend services for US-based startups. Fully remote position with flexible working hours.",
+      reqs: ["Django & DRF", "PostgreSQL", "Docker basics", "Unit testing (pytest)", "AWS basics"],
+      perks: ["100% remote", "USD salary option", "Flexible schedule", "Equipment allowance", "International exposure"]
+    },
+    {
+      id: 5, title: "Data Analyst", company: "Jazz Pakistan",
+      logo: "📊", bg: "#1a2a2a",
+      type: "Full-Time", location: "Islamabad", exp: "0-2 yrs",
+      salary: "PKR 75-110K/mo", category: "Data",
+      desc: "Analyze large datasets to derive business insights for Pakistan's largest telecom company. Build dashboards and reports for leadership.",
+      reqs: ["Python or R", "SQL (advanced)", "Power BI or Tableau", "Excel (advanced)", "Statistics basics"],
+      perks: ["Jazz SIM package", "Corporate gym", "Annual bonus", "Pension fund", "Learning portal"]
+    },
+    {
+      id: 6, title: "Frontend Developer", company: "Netsol Technologies",
+      logo: "🌐", bg: "#2a2a1a",
+      type: "Full-Time", location: "Lahore", exp: "1-2 yrs",
+      salary: "PKR 65-95K/mo", category: "Software",
+      desc: "Build responsive, modern web interfaces using React.js for fintech applications used globally. Join a team of 1000+ engineers.",
+      reqs: ["React.js", "HTML5 & CSS3", "JavaScript ES6+", "REST API integration", "Responsive design"],
+      perks: ["Stock options", "Medical coverage", "Cafeteria", "Annual retreats", "Visa sponsorship (senior)"]
+    },
+    {
+      id: 7, title: "Digital Marketing Executive", company: "Daraz Pakistan",
+      logo: "📣", bg: "#2a1a2a",
+      type: "Full-Time", location: "Karachi", exp: "0-1 yr",
+      salary: "PKR 50-70K/mo", category: "Marketing",
+      desc: "Drive digital campaigns for Pakistan's largest e-commerce platform. Manage social media, SEO, and paid campaigns.",
+      reqs: ["Social media management", "Google Ads basics", "SEO knowledge", "Content creation", "Analytics tools"],
+      perks: ["Daraz employee discounts", "Performance bonus", "Bi-annual appraisals", "Young team", "Startup culture"]
+    },
+    {
+      id: 8, title: "Python Intern", company: "DevSol Technologies",
+      logo: "🎓", bg: "#1f2a1a",
+      type: "Internship", location: "Hyderabad", exp: "Fresher",
+      salary: "PKR 15-25K/mo", category: "Software",
+      desc: "Perfect for fresh graduates! Learn real-world Python development working alongside senior engineers on live client projects.",
+      reqs: ["Python basics", "HTML/CSS", "Eagerness to learn", "Good communication", "BSc Computer Science or related"],
+      perks: ["Mentorship", "Certificate", "Full-time offer possibility", "Flexible hours", "Friendly environment"]
+    },
+    {
+      id: 9, title: "FastAPI Developer", company: "TechVista Pakistan",
+      logo: "🚀", bg: "#1a1f2a",
+      type: "Part-Time", location: "Remote", exp: "0-2 yrs",
+      salary: "PKR 40-60K/mo", category: "Software",
+      desc: "Build microservices and REST APIs using FastAPI for a growing SaaS startup. Part-time role ideal for freelancers or students.",
+      reqs: ["FastAPI or Flask", "SQLAlchemy", "REST API design", "Git", "Basic Docker"],
+      perks: ["Work from anywhere", "Flexible hours", "Good pay", "Growing startup", "Equity options later"]
+    }
+  ];
+
+  let activeFilter = 'all';
+  let currentJob = null;
+
+  function renderJobs(list) {
+    const grid = document.getElementById('jobsGrid');
+    const noRes = document.getElementById('noResults');
+    grid.innerHTML = '';
+    if (list.length === 0) { noRes.classList.add('show'); return; }
+    noRes.classList.remove('show');
+    list.forEach((job, i) => {
+      const card = document.createElement('div');
+      card.className = 'job-card';
+      card.style.animationDelay = `${i * 0.07}s`;
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="company-logo" style="background:${job.bg}">${job.logo}</div>
+          <div>
+            <div class="card-title">${job.title}</div>
+            <div class="card-company">${job.company}</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag tag-type">${job.type}</span>
+          <span class="tag tag-loc">📍 ${job.location}</span>
+          <span class="tag tag-exp">🎯 ${job.exp}</span>
+        </div>
+        <div class="card-desc">${job.desc.substring(0, 100)}...</div>
+        <div class="card-footer">
+          <div class="salary">${job.salary}</div>
+          <button class="apply-btn" onclick="openModal(${job.id})">View & Apply</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function filterJobs() {
+    const keyword = document.getElementById('searchInput').value.toLowerCase();
+    const loc = document.getElementById('locationFilter').value;
+    let filtered = jobs.filter(j => {
+      const matchKeyword = !keyword ||
+        j.title.toLowerCase().includes(keyword) ||
+        j.company.toLowerCase().includes(keyword) ||
+        j.category.toLowerCase().includes(keyword);
+      const matchLoc = !loc || j.location === loc || (loc === 'Remote' && j.location === 'Remote');
+      const matchType = activeFilter === 'all' || j.type === activeFilter;
+      return matchKeyword && matchLoc && matchType;
+    });
+    renderJobs(filtered);
+  }
+
+  function setFilter(btn, type) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = type;
+    filterJobs();
+  }
+
+  function filterByCategory(cat) {
+    document.getElementById('jobs').scrollIntoView({ behavior: 'smooth' });
+    activeFilter = 'all';
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.filter-btn').classList.add('active');
+    const filtered = jobs.filter(j => j.category === cat);
+    renderJobs(filtered);
+  }
+
+  function openModal(id) {
+    currentJob = jobs.find(j => j.id === id);
+    if (!currentJob) return;
+    document.getElementById('modalLogo').textContent = currentJob.logo;
+    document.getElementById('modalLogo').style.background = currentJob.bg;
+    document.getElementById('modalTitle').textContent = currentJob.title;
+    document.getElementById('modalCompany').textContent = currentJob.company;
+    document.getElementById('modalSalary').textContent = currentJob.salary;
+    document.getElementById('modalDesc').textContent = currentJob.desc;
+    document.getElementById('modalTags').innerHTML = `
+      <span class="tag tag-type">${currentJob.type}</span>
+      <span class="tag tag-loc">📍 ${currentJob.location}</span>
+      <span class="tag tag-exp">🎯 ${currentJob.exp}</span>
+    `;
+    document.getElementById('modalReqs').innerHTML = currentJob.reqs.map(r => `<li>${r}</li>`).join('');
+    document.getElementById('modalPerks').innerHTML = currentJob.perks.map(p => `<li>${p}</li>`).join('');
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModalBtn();
+  }
+  function closeModalBtn() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function applyJob() {
+    closeModalBtn();
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  document.getElementById('searchInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') filterJobs();
+  });
+
+  renderJobs(jobs);
+</script>
+</body>
+</html>
